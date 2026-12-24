@@ -15,6 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 html,body{height:100%;margin:0}
+body{height:100dvh}
 body{background:#16130e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:Poppins,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #sky{z-index:0}
@@ -62,6 +63,7 @@ body.js .lab{animation:fade .8s ease-out both}
 body.js .l1{animation-delay:.9s}body.js .l2{animation-delay:1.4s}body.js .l3{animation-delay:2.1s}
 body.js .r{opacity:0;transform:translateY(22px)}
 body.measuring .r{transform:none!important}
+body.mob #front>div,body.mob #inside>div{padding:56px!important}
 body.tall{overflow-y:auto;justify-content:flex-start;padding:8px 0 76px;height:auto;min-height:100%;box-sizing:border-box}
 body.tall .bar{position:fixed;left:0;right:0;bottom:12px}
 body.mob[data-theme=alv] #inside>div>div:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))!important}
@@ -163,21 +165,21 @@ const theme=document.body.dataset.theme, still=matchMedia('(prefers-reduced-moti
 document.body.classList.add('js');
 const $=id=>document.getElementById(id);
 const fit=$('fit'),flip=$('flip'),tilt=$('tilt'),tap=$('tap'),cta=$('cta'),back=$('back'),front=$('front'),inside=$('inside'),flash=$('flash');
-let S=1,HL=1400,DY=0;
+let S=1,HL=1400,DY=0,PAD=80,GAP=40;
 const fr=front.firstElementChild,inr=inside.firstElementChild;
 const fsz=[...document.querySelectorAll('#front [style*="font-size"],#inside [style*="font-size"]')].map(e=>[e,parseFloat(e.style.fontSize)]);
 function setF(rt,f){fsz.forEach(([e,o])=>{if(rt.contains(e))e.style.fontSize=(o*f)+'px';});}
-function need(rt){let n=0;[...rt.children].forEach(c=>{if(getComputedStyle(c).position!=='absolute')n+=c.offsetHeight;});return n+160+40*(rt.children.length-1);}
-function fitText(rt,max,min){if(HL<=1400){setF(rt,1);return true;}for(let f=max;f>=(min||1)-.001;f-=.05){setF(rt,f);const l=rt.lastElementChild;if(l.offsetTop+l.offsetHeight<=HL-80&&rt.scrollHeight<=HL+2){let need=0;[...rt.children].forEach(c=>{if(getComputedStyle(c).position!=='absolute')need+=c.offsetHeight;});if(need+160+40*(rt.children.length-1)<=HL||theme==='fam'&&rt===fr)return true;}}setF(rt,min||1);return false;}
-function size(){const aw=innerWidth-16,ah=innerHeight-66,mob=innerWidth<700&&ah>aw*1.5;
+function need(rt){let n=0;[...rt.children].forEach(c=>{if(getComputedStyle(c).position!=='absolute')n+=c.offsetHeight;});return n+2*PAD+GAP*(rt.children.length-1);}
+function fitText(rt,max,min){if(HL<=1400){setF(rt,1);return true;}for(let f=max;f>=(min||1)-.001;f-=.05){setF(rt,f);const l=rt.lastElementChild;if(l.offsetTop+l.offsetHeight<=HL-PAD+2&&rt.scrollHeight<=HL+2){if(need(rt)<=HL||theme==='fam'&&rt===fr){rt.dataset.f=f.toFixed(2);return true;}}}setF(rt,min||1);return false;}
+function size(){const vh=window.visualViewport?Math.min(visualViewport.height,innerHeight):innerHeight;const aw=innerWidth-16,ah=vh-62,mob=innerWidth<700&&ah>aw*1.3;PAD=mob?56:80;GAP=mob?22:40;
   HL=mob?Math.round(Math.min(2200,Math.max(1400,1000*ah/aw))):1400;S=Math.min(aw/1000,ah/HL);
   fit.style.width=1000*S+'px';fit.style.height=HL*S+'px';flip.style.height=HL+'px';flip.style.transform='scale('+S+')';
   fr.style.height=inr.style.height=HL+'px';document.body.classList.toggle('mob',mob);
   DY=mob?Math.round((HL-1400)*.42):0;document.body.style.setProperty('--dy',DY+'px');
   document.body.classList.add('measuring');let tall=false;
-  if(mob&&!fitText(inr,1.6,1.3)){HL=Math.min(2700,Math.max(HL,need(inr)));tall=true;fit.style.height=HL*S+'px';flip.style.height=HL+'px';fr.style.height=inr.style.height=HL+'px';DY=Math.round((HL-1400)*.42);document.body.style.setProperty('--dy',DY+'px');}
+  if(mob&&!fitText(inr,1.6,1)){HL=Math.min(2700,Math.max(HL,need(inr)));tall=true;fit.style.height=HL*S+'px';flip.style.height=HL+'px';fr.style.height=inr.style.height=HL+'px';DY=Math.round((HL-1400)*.42);document.body.style.setProperty('--dy',DY+'px');}
   if(!mob)fitText(inr,1.6);fitText(fr,theme==='fam'?1.1:1.25);document.body.classList.toggle('tall',tall);document.body.classList.remove('measuring');}
-size();addEventListener('resize',size);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
+size();addEventListener('resize',size);if(window.visualViewport)visualViewport.addEventListener('resize',size);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);
 
 /* ---------- reveal sequence for the inside ---------- */
 const root=inside.firstElementChild,k=[...root.children];
