@@ -171,7 +171,7 @@ const fsz=[...document.querySelectorAll('#front [style*="font-size"],#inside [st
 function setF(rt,f){fsz.forEach(([e,o])=>{if(rt.contains(e))e.style.fontSize=(o*f)+'px';});}
 function need(rt){let n=0;[...rt.children].forEach(c=>{if(getComputedStyle(c).position!=='absolute')n+=c.offsetHeight;});return n+2*PAD+GAP*(rt.children.length-1);}
 function fitText(rt,max,min){if(HL<=1400){setF(rt,1);return true;}for(let f=max;f>=(min||1)-.001;f-=.05){setF(rt,f);const l=rt.lastElementChild;if(l.offsetTop+l.offsetHeight<=HL-PAD+2&&rt.scrollHeight<=HL+2){if(need(rt)<=HL||theme==='fam'&&rt===fr){rt.dataset.f=f.toFixed(2);return true;}}}setF(rt,min||1);return false;}
-function size(){const vh=window.visualViewport?Math.min(visualViewport.height,innerHeight):innerHeight;const aw=innerWidth-16,ah=vh-62,mob=innerWidth<700&&ah>aw*1.3;PAD=mob?56:80;GAP=mob?22:40;
+function size(){const vh=window.visualViewport?Math.min(visualViewport.height,innerHeight):innerHeight;const aw=innerWidth-16,ah=vh-74,mob=innerWidth<700&&ah>aw*1.3;PAD=mob?56:80;GAP=mob?22:40;
   HL=mob?Math.round(Math.min(2200,Math.max(1400,1000*ah/aw))):1400;S=Math.min(aw/1000,ah/HL);
   fit.style.width=1000*S+'px';fit.style.height=HL*S+'px';flip.style.height=HL+'px';flip.style.transform='scale('+S+')';
   fr.style.height=inr.style.height=HL+'px';document.body.classList.toggle('mob',mob);
